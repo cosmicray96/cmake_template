@@ -1,8 +1,8 @@
-function(__valid_cmake_build_type)
+function(cm_check_build_type)
 	set(bt ${CMAKE_BUILD_TYPE})
 	if(NOT bt)
 		set(bt "Debug")
-		message(STATUS "No build_type specified, defaulting to Debug")
+		message(STATUS "No build type specified, defaulting to Debug")
 	endif()
 
 	set(valid_build_types Debug Release MinSizeRel RelWithDebInfo)
@@ -16,3 +16,4 @@ function(__valid_cmake_build_type)
 
 		set(CMAKE_BUILD_TYPE "${bt}" PARENT_SCOPE)
 endfunction()
+

@@ -1,4 +1,2 @@
-.cache/
 _bin/
 _build/
-compile_commands.json

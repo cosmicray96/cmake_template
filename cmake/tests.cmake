@@ -1,45 +1,36 @@
-function(add_custom_test targ_name test_name)
+function(cm_test_add target_name test_name)
+	set(test_full_name "${target_name}_${test_name}")
+	set(targ_path "${cm_proj_root_dir}/projects/${target_name}")
 
-target_files_public("${targ_name}" pub_files)
-target_files_private("${targ_name}" priv_files)
-target_inc_dir_public("${targ_name}" pub_includes)
-target_inc_dir_private("${targ_name}" priv_includes)
+	file(GLOB_RECURSE files
+		"${targ_path}/inc/${target_name}/*.h"
+		"${targ_path}/src/${target_name}/*.h"
+		"${targ_path}/src/${target_name}/*.c"
+	)
 
-# fix this
-target_defines_static_private("${targ_name}" priv_defs)
-target_defines_static_private("${targ_name}" pub_defs)
+	add_executable(${test_full_name}
+		${files}
+		"${cm_proj_root_dir}/projects/${target_name}/tests/${test_name}.c"
+	)
+	
+	target_include_directories(${test_full_name}
+		PUBLIC
+		"${targ_path}/inc/"
+		PRIVATE 
+		"${targ_path}/src/"
+	)
 
-set(test_full_name "${targ_name}_${test_name}")
+	target_compile_definitions(${test_full_name}
+		PUBLIC
+		"${target_name}_${CMAKE_BUILD_TYPE}"
+		"${target_name}_shared"
+		PRIVATE
+		"${target_name}_inside"
+	)
 
-add_executable("${test_full_name}"
-    ${pub_files}
-    ${priv_files}
-		"${proj_root_dir}/projects/${targ_name}/tests/${test_name}.c"
-)
-target_include_directories("${test_full_name}"
-    PUBLIC ${pub_includes}
-    PRIVATE ${priv_includes}
-)
-target_compile_definitions("${test_full_name}"
-    PUBLIC ${pub_defs}
-    PRIVATE ${priv_defs}
-)
+	set_target_properties(${test_full_name} PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY "${cm_tests_dir}/${target_name}"
+	)
 
-set_target_properties("${test_full_name}" PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${tests_dir}/${targ_name}"
-)
-get_target_property(pub_libs  "${targ_name}" INTERFACE_LINK_LIBRARIES)
-get_target_property(priv_libs "${targ_name}" LINK_LIBRARIES)
-if(pub_libs AND NOT pub_libs STREQUAL "NOTFOUND")
-    target_link_libraries("${test_full_name}" PUBLIC ${pub_libs})
-endif()
-
-if(priv_libs AND NOT priv_libs STREQUAL "NOTFOUND")
-    target_link_libraries("${test_full_name}" PRIVATE ${priv_libs})
-endif()
-
-add_test(NAME "${test_full_name}"
-	COMMAND "${test_full_name}"
-)
-
+	cmi_impl_add(${test_full_name})
 endfunction()

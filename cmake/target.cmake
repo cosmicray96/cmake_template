@@ -1,141 +1,78 @@
-function(target_files_public target_name out_var)
-	set(targ_path "${proj_root_dir}/projects/${target_name}")
-	file(GLOB_RECURSE files 
-		"${targ_path}/inc/${target_name}/*.h"
-	)
-	set(${out_var} "${files}" PARENT_SCOPE)
+function(cmi_impl_add target_name)
+	set(targ_path "${cm_proj_root_dir}/projects/${target_name}")
+	foreach(impl IN LISTS cm_impls)
+
+		file(GLOB_RECURSE files_pub
+			"${targ_path}/inc/${target_name}_${impl}/*.h"
+		)
+		file(GLOB_RECURSE files_priv
+			"${targ_path}/src/${target_name}_${impl}/*.h"
+			"${targ_path}/src/${target_name}_${impl}/*.c"
+		)
+		target_sources(${target_name}
+			PUBLIC
+			${files_pub}
+			PRIVATE
+			${files_priv}
+		)
+
+	endforeach()
 endfunction()
 
-function(target_files_private target_name out_var)
-	set(targ_path "${proj_root_dir}/projects/${target_name}")
-	file(GLOB_RECURSE files 
+function(cm_target_add_exe target_name)
+	set(targ_path "${cm_proj_root_dir}/projects/${target_name}")
+	file(GLOB_RECURSE files_priv
 		"${targ_path}/src/${target_name}/*.h"
 		"${targ_path}/src/${target_name}/*.c"
 	)
-
-	__target_feature_files_private(${target_name} feature_files)
-	list(APPEND files ${feature_files})
-
-	set(${out_var} "${files}" PARENT_SCOPE)
-endfunction()
-
-function(target_inc_dir_public target_name out_var)
-	set(targ_path "${proj_root_dir}/projects/${target_name}")
-	set(dirs 
-		"${targ_path}/inc"
-	)
-	set(${out_var} "${dirs}" PARENT_SCOPE)
-endfunction()
-
-function(target_inc_dir_private target_name out_var)
-	set(targ_path "${proj_root_dir}/projects/${target_name}")
-	set(dirs 
-		"${targ_path}/src"
-	)
-
-	set(${out_var} "${dirs}" PARENT_SCOPE)
-endfunction()
-
-function(__target_defines_common_private target_name out_var)
-	set(defines "")
-	list(APPEND defines "${target_name}_inside")
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_defines_static_public target_name out_var)
-	set(defines 
-		"${target_name}_static" 
-	)
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_defines_static_private target_name out_var)
-	__target_defines_common_private("${target_name}" defines)
-	# space for more
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_defines_shared_public target_name out_var)
-	set(defines 
-		"${target_name}_shared" 
-	)
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_defines_shared_private target_name out_var)
-	__target_defines_common_private("${target_name}" defines)
-	# space for more
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_defines_exe_private target_name out_var)
-	__target_defines_common_private("${target_name}" defines)
-	# space for more
-	set(${out_var} "${defines}" PARENT_SCOPE)
-endfunction()
-
-function(target_simple_exe target_name)
-	target_files_public(${target_name} pub_files)
-	target_files_private(${target_name} priv_files)
-	target_inc_dir_public(${target_name} pub_includes)
-	target_inc_dir_private(${target_name} priv_includes)
-	target_defines_exe_private(${target_name} priv_defs)
-
-	add_executable(${target_name}
-		${pub_files}
-		${priv_files}
+	add_executable(${target_name})
+	target_sources(${target_name}
+		PRIVATE
+		${files_priv}
 	)
 	target_include_directories(${target_name}
-		PUBLIC ${pub_includes}
-		PRIVATE ${priv_includes}
+		PRIVATE 
+		"${targ_path}/src/"
 	)
 	target_compile_definitions(${target_name}
-		PRIVATE ${priv_defs}
+		PUBLIC
+		"${target_name}_${CMAKE_BUILD_TYPE}"
 	)
+
+	cmi_impl_add(${target_name})
 endfunction()
 
-function(target_simple_static target_name)
-
-	target_files_public(${target_name} pub_files)
-	target_files_private(${target_name} priv_files)
-	target_inc_dir_public(${target_name} pub_includes)
-	target_inc_dir_private(${target_name} priv_includes)
-	target_defines_static_private(${target_name} priv_defs)
-	target_defines_static_public(${target_name} pub_defs)
-
-	add_library(${target_name} STATIC
-		${pub_files}
-		${priv_files}
+function(cm_target_add_shared target_name)
+	set(targ_path "${cm_proj_root_dir}/projects/${target_name}")
+	file(GLOB_RECURSE files_pub
+		"${targ_path}/inc/${target_name}/*.h"
 	)
-	target_include_directories(${target_name}
-		PUBLIC ${pub_includes}
-		PRIVATE ${priv_includes}
+	file(GLOB_RECURSE files_priv
+		"${targ_path}/src/${target_name}/*.h"
+		"${targ_path}/src/${target_name}/*.c"
 	)
-	target_compile_definitions(${target_name}
-		PUBLIC ${pub_defs}
-		PRIVATE ${priv_defs}
-	)
-endfunction()
-
-function(target_simple_shared target_name)
-	target_files_public(${target_name} pub_files)
-	target_files_private(${target_name} priv_files)
-	target_inc_dir_public(${target_name} pub_includes)
-	target_inc_dir_private(${target_name} priv_includes)
-	target_defines_shared_private(${target_name} priv_defs)
-	target_defines_shared_public(${target_name} pub_defs)
-
 	add_library(${target_name} SHARED
-		${pub_files}
-		${priv_files}
+	)
+	target_sources(${target_name}
+		PUBLIC
+		${files_pub}
+		PRIVATE
+		${files_priv}
 	)
 	target_include_directories(${target_name}
-		PUBLIC ${pub_includes}
-		PRIVATE ${priv_includes}
+		PUBLIC
+		"${targ_path}/inc/"
+		PRIVATE 
+		"${targ_path}/src/"
 	)
 	target_compile_definitions(${target_name}
-		PUBLIC ${pub_defs}
-		PRIVATE ${priv_defs}
+		PUBLIC
+		"${target_name}_${CMAKE_BUILD_TYPE}"
+		"${target_name}_shared"
+		PRIVATE
+		"${target_name}_inside"
 	)
+	
+	cmi_impl_add(${target_name})
 endfunction()
 
