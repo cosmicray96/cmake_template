@@ -49,5 +49,9 @@ function(cm_test_add target_name test_name)
 		"${target_name}_inside"
 	)
 
+	set_target_properties(${test_full_name} PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY "${cm_tests_dir}/${target_name}"
+	)
+
 	cmi_impl_add_test(${target_name} ${test_full_name})
 endfunction()
