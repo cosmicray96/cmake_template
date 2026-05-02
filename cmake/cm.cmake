@@ -1,4 +1,4 @@
-message("Cmake Template. Language: C, Version: 5")
+message("Cmake Template. Language: C, Version: 6")
 
 include("${CMAKE_CURRENT_LIST_DIR}/config.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/impl.cmake")
